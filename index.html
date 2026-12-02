@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StepWeave turns a single flat-ground walk into terrain-adapted humanoid motion through terrain-constrained optimization and paired foothold planning.">
+  <meta name="theme-color" content="#f8f7fe">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hxwxss.github.io/Step_Weave/">
+  <meta property="og:title" content="StepWeave — One Walk, Many Terrains">
+  <meta property="og:description" content="Terrain-adapted humanoid motion from a single flat-ground walk, via terrain-constrained optimization and paired foothold planning.">
+  <meta property="og:image" content="https://hxwxss.github.io/Step_Weave/assets/gen020-original.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://hxwxss.github.io/Step_Weave/assets/gen020-original.webp">
+  <link rel="canonical" href="https://hxwxss.github.io/Step_Weave/">
+  <title>StepWeave — One Walk, Many Terrains</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./assets/showcase-data.js"></script>
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i></span>StepWeave</a>
+    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#motivation">Motivation</a><a href="#method">Method</a></nav>
+  </header>
+  <main id="top" class="shell">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">StepWeave</h1>
+      <p class="lead">One Walk, Many Terrains.</p>
+      <p class="authors">Yuxuan Cheng · Anran Lin · Yiwei Zuo</p>
+      <p class="affiliation">The Chinese University of Hong Kong, Shenzhen</p>
+      <p class="intro-note">Generate terrain-aware humanoid motion from a single flat-ground walk.</p>
+    </section>
+
+    <section id="demos" class="demo" aria-labelledby="case-title">
+      <div class="demo-head">
+        <div><h2 id="case-title">Stepping stones</h2><p id="case-id">gen020 · Unitree G1 simulation</p></div>
+        <div id="terrain-picker" class="terrain-picker" role="group" aria-label="Select terrain"></div>
+      </div>
+      <div class="player" role="group" aria-label="Five-way tracking comparison">
+        <div class="frames">
+          <video id="tracking" playsinline muted preload="metadata" poster="./assets/gen020-original.webp" controls aria-label="Synchronized original GRAIL recordings">
+            <source src="./assets/gen020-original.mp4" type="video/mp4">
+          </video>
+          <div id="method-labels" class="method-labels">
+            <div data-method="pairwidth" class="tile ours"><span class="sr-only">StepWeave</span><span class="outcome"></span></div>
+            <div data-method="raw" class="tile"><span class="sr-only">GMR</span><span class="outcome"></span></div>
+            <div data-method="umr" class="tile"><span class="sr-only">UMR</span><span class="outcome"></span></div>
+            <div data-method="tcrs" class="tile"><span class="sr-only">TCRS</span><span class="outcome"></span></div>
+            <div data-method="nexus" class="tile"><span class="sr-only">NEXUS</span><span class="outcome"></span></div>
+          </div>
+        </div>
+        <div class="transport" id="transport" hidden>
+          <button id="play" class="play" type="button">Play</button>
+          <input id="seek" type="range" min="0" max="3.96" step="0.02" value="0" aria-label="Playback position">
+          <output id="time" for="seek">0.00 / 3.96 s</output>
+        </div>
+      </div>
+      <p id="case-result" class="caption case-result" aria-live="polite"></p>
+      <p class="caption">All five runs use the same simulated terrain and the same GRAIL tracking policy, applied zero-shot. Each baseline supplies its own reference motion: GMR<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> and UMR<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> retarget the source motion, TCRS<sup class="cite"><a href="#ref-6" aria-label="Reference 6">[6]</a></sup> synthesizes a terrain-conformal reference, and NEXUS<sup class="cite"><a href="#ref-7" aria-label="Reference 7">[7]</a></sup> adapts the motion with terrain perception. StepWeave instead plans paired footholds under terrain constraints.</p>
+      <p class="caption">Badges report the offline tracking criteria over the full original rollouts, with the first violation time when applicable.</p>
+    </section>
+
+    <section id="motivation" class="motivation" aria-labelledby="motivation-title">
+      <h2 id="motivation-title">Why terrain motion data is hard to scale</h2>
+      <p>Whole-body motion trackers have made flat-ground humanoid motion more natural and reliable.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup> Extending that progress to stairs, slopes, stepping stones, and narrow beams requires reference motions that place the feet on usable surfaces and preserve clearance between steps.</p>
+      <p>Terrain-aligned demonstrations are harder to produce at scale. GRAIL uses video model priors to generate human–scene interactions, then reconstructs the motion in 3D and retargets it to the robot.<sup class="cite"><a href="#ref-2" aria-label="Reference 2">[2]</a></sup> The approach covers a broad range of interactions, with several generation and reconstruction stages for each clip.</p>
+      <p>A different route is to learn from simulation. In <em>Humanoid Mobility via Attention-based Contacts</em>, the planner proposes contacts, the controller attempts them, and successful rollouts provide new contact labels.<sup class="cite"><a href="#ref-3" aria-label="Reference 3">[3]</a></sup> On difficult terrain, the supply of those labels depends on how often the current planner and controller succeed.</p>
+      <p>Both routes trade simplicity for coverage: video-model pipelines need several generation and reconstruction stages per clip, and contact-learning pipelines depend on the planner and controller succeeding often enough to keep the labels flowing. We take a simpler, more scalable route. Starting from a motion that already expresses the intent to walk, we adapt it to new geometry through terrain-constrained optimization and paired foothold planning, with no video generation and no policy rollouts in the loop.</p>
+    </section>
+
+    <section id="method" class="method" aria-labelledby="method-title">
+      <h2 id="method-title">StepWeave plans successive footholds together</h2>
+      <p>Given a flat-ground walk and a target terrain, StepWeave preserves the walk’s contact timing and searches for compatible left and right footholds on the target geometry under terrain constraints. The resulting sequence guides the synthesis of a full-body reference that an existing tracker can execute, so one source walk can be re-optimized for many different terrains.</p>
+    </section>
+
+    <section id="references" class="refs" aria-labelledby="refs-title">
+      <h2 id="refs-title">References</h2>
+      <ol>
+        <li id="ref-1">Z. Luo, Y. Yuan, T. Wang, et al. SONIC: Supersizing motion tracking for natural humanoid whole-body control. <em>Science Robotics</em>, 11(117):eaed4592, 2026. <a href="https://arxiv.org/abs/2511.07820" target="_blank" rel="noopener">arXiv:2511.07820</a></li>
+        <li id="ref-2">T. Xie, H. Zhang, J. Park, et al. GRAIL: Generating humanoid loco-manipulation from world models. arXiv preprint, 2026. <a href="https://arxiv.org/abs/2606.05160" target="_blank" rel="noopener">arXiv:2606.05160</a></li>
+        <li id="ref-3">J. He, K. Wen, C. Zhang, et al. Humanoid mobility via attention-based contacts. arXiv preprint, 2026. <a href="https://arxiv.org/abs/2610.31608" target="_blank" rel="noopener">arXiv:2610.31608</a></li>
+        <li id="ref-4">J. P. Araújo, Y. Ze, P. Xu, J. Wu, C. K. Liu. Retargeting matters: General motion retargeting for humanoid motion tracking. arXiv preprint, 2025. <a href="https://arxiv.org/abs/2510.02252" target="_blank" rel="noopener">arXiv:2510.02252</a></li>
+        <li id="ref-5">H. Cao, Y. Fang, T. Kwon, et al. Unified motion retargeting for humanoids with learned point cloud correspondence. arXiv preprint, 2026. <a href="https://arxiv.org/abs/2609.02134" target="_blank" rel="noopener">arXiv:2609.02134</a></li>
+        <li id="ref-6">Z. Wang, Y. Li, T. Ma, et al. Perceptive behavior foundation model: Adapting human motion priors to robot-centric terrain. arXiv preprint, 2026. <a href="https://arxiv.org/abs/2606.08059" target="_blank" rel="noopener">arXiv:2606.08059</a></li>
+        <li id="ref-7">X. Miao, J. Wu, J. Shi, et al. NEXUS: Perceptive whole-body control for terrain-adaptive teleoperation. arXiv preprint, 2026. <a href="https://arxiv.org/abs/2609.39000" target="_blank" rel="noopener">arXiv:2609.39000</a></li>
+      </ol>
+    </section>
+
+    <p class="contact">StepWeave is an ongoing project. If you are interested in this direction or have suggestions, feel free to reach out on WeChat <b>Yuxuan_CHENG02</b> — we are actively looking for potential collaborations.</p>
+    <footer>StepWeave · One Walk, Many Terrains</footer>
+  </main>
+</body>
+</html>
