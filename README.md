@@ -4,7 +4,7 @@ Project page for **StepWeave**, a terrain-adapted humanoid motion generator that
 re-optimizes a single flat-ground walk for new terrain through terrain-constrained
 optimization and paired foothold planning.
 
-Live page: <https://hxwxss.github.io/Step_Weave/>
+Live page: <https://hxwxss.github.io/StepWeave/>
 
 ## Structure
 
