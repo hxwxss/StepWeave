@@ -14,14 +14,16 @@
   <meta name="twitter:image" content="https://hxwxss.github.io/StepWeave/assets/gen020-original.webp">
   <link rel="canonical" href="https://hxwxss.github.io/StepWeave/">
   <title>StepWeave — One Walk, Many Terrains</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=gen120">
   <script defer src="./assets/showcase-data.js"></script>
   <script defer src="./demo.js"></script>
+  <script defer src="./assets/gen120/cases.js"></script>
+  <script defer src="./gen120.js"></script>
 </head>
 <body>
   <header class="shell topbar">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i></span>StepWeave</a>
-    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#motivation">Motivation</a><a href="#method">Method</a></nav>
+    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#gen120">All 120 cases</a><a href="#motivation">Motivation</a><a href="#method">Method</a></nav>
   </header>
   <main id="top" class="shell">
     <section class="intro" aria-labelledby="title">
@@ -59,6 +61,68 @@
       <p id="case-result" class="caption case-result" aria-live="polite"></p>
       <p class="caption">All five runs use the same simulated terrain and the same GRAIL tracking policy, applied zero-shot. Each baseline supplies its own reference motion: GMR<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> and UMR<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> retarget the source motion, TCRS<sup class="cite"><a href="#ref-6" aria-label="Reference 6">[6]</a></sup> synthesizes a terrain-conformal reference, and NEXUS<sup class="cite"><a href="#ref-7" aria-label="Reference 7">[7]</a></sup> adapts the motion with terrain perception. StepWeave instead plans paired footholds under terrain constraints.</p>
       <p class="caption">Badges report the offline tracking criteria over the full original rollouts, with the first violation time when applicable.</p>
+    </section>
+
+    <section id="gen120" class="demo archive" aria-labelledby="gen120-title">
+      <div class="demo-head">
+        <div>
+          <h2 id="gen120-title">Gen120 demo archive</h2>
+          <p class="caption">Explore all 120 terrains, including successes and failures, with one fixed walking reference.</p>
+        </div>
+      </div>
+      <noscript><p class="caption">Enable JavaScript to browse the archive.</p></noscript>
+      <div id="gen120-browser" hidden>
+        <div class="archive-filters">
+          <label>Terrain<select id="gen120-family"><option value="">All terrains</option></select></label>
+          <label>Zero-shot curriculum outcome<select id="gen120-outcome">
+            <option value="">All outcomes</option>
+            <option value="pass">Strict pass</option>
+            <option value="fail">Strict failure</option>
+          </select></label>
+          <label>Case<select id="gen120-case"></select></label>
+        </div>
+        <p id="gen120-count" class="caption" aria-live="polite"></p>
+        <div id="gen120-details">
+          <div class="archive-case-head">
+            <h3 id="gen120-case-title"></h3>
+            <a id="gen120-link" class="archive-link" href="#gen120">Link to this case</a>
+          </div>
+          <p id="gen120-geometry" class="caption"></p>
+          <p id="gen120-case-note" class="caption"></p>
+          <div class="archive-actions">
+            <div id="gen120-view-picker" class="terrain-picker" role="group" aria-label="Recording view">
+              <button type="button" data-view="reference" aria-pressed="false">Reference poses</button>
+              <button type="button" data-view="tracking" aria-pressed="true">GRAIL tracking</button>
+              <button type="button" data-view="ppo" aria-pressed="false">PPO before and after</button>
+            </div>
+            <button id="gen120-compare" class="archive-button" type="button" aria-pressed="false">Show all views</button>
+            <button id="gen120-play" class="archive-button" type="button" hidden>Play together</button>
+          </div>
+          <div class="archive-views">
+            <figure data-panel="reference" hidden>
+              <div class="player"><video controls muted playsinline preload="none" aria-label="Kinematic reference comparison"></video></div>
+              <figcaption class="caption">Kinematic reference trajectories for the same terrain.</figcaption>
+            </figure>
+            <figure data-panel="tracking" hidden>
+              <div class="player"><video controls muted playsinline preload="none" aria-label="Zero-shot GRAIL rollout comparison"></video></div>
+              <figcaption class="caption">Zero-shot GRAIL simulation. A stopped rollout holds its last recorded pose.</figcaption>
+            </figure>
+            <figure data-panel="ppo" hidden>
+              <div class="player"><video controls muted playsinline preload="none" aria-label="GRAIL before and after PPO fine-tuning"></video></div>
+              <figcaption id="gen120-ppo-note" class="caption"></figcaption>
+            </figure>
+          </div>
+          <p id="gen120-playback-status" class="caption" aria-live="polite"></p>
+          <div class="archive-metrics" tabindex="0" role="region" aria-label="Scroll to view case metrics">
+            <table aria-label="Case metrics">
+              <thead><tr><th scope="col">Reference method</th><th scope="col">CP (%)</th><th scope="col">Float (cm)</th><th scope="col">Penetration (cm)</th><th scope="col">VTR (%)</th><th scope="col">Zero-shot GRAIL</th></tr></thead>
+              <tbody id="gen120-metrics"></tbody>
+            </table>
+          </div>
+          <p class="caption">CP is contact preservation. VTR is valid time ratio. The reference table reports geometry metrics and zero-shot tracking.</p>
+        </div>
+      </div>
+      <p class="caption">This archive uses the original Gen120 collision assets. Some ramp colliders differ from their intended slopes. PPO fine-tuning and replay use the same 120 terrains.</p>
     </section>
 
     <section id="motivation" class="motivation" aria-labelledby="motivation-title">
