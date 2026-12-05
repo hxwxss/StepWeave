@@ -24,7 +24,7 @@
 
   let selected;
   let mode = "tracking";
-  let showAll = false;
+  let showAll = true;
   let revision = 0;
 
   if (typeof gen120Data === "undefined" || gen120Data.cases.length !== 120) {

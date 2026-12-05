@@ -18,7 +18,7 @@
   <script defer src="./assets/showcase-data.js"></script>
   <script defer src="./demo.js"></script>
   <script defer src="./assets/gen120/cases.js"></script>
-  <script defer src="./gen120.js"></script>
+  <script defer src="./gen120.js?v=2"></script>
 </head>
 <body>
   <header class="shell topbar">
@@ -92,10 +92,10 @@
           <div class="archive-actions">
             <div id="gen120-view-picker" class="terrain-picker" role="group" aria-label="Recording view">
               <button type="button" data-view="reference" aria-pressed="false">Reference poses</button>
-              <button type="button" data-view="tracking" aria-pressed="true">GRAIL tracking</button>
+              <button type="button" data-view="tracking" aria-pressed="false">GRAIL tracking</button>
               <button type="button" data-view="ppo" aria-pressed="false">PPO before and after</button>
             </div>
-            <button id="gen120-compare" class="archive-button" type="button" aria-pressed="false">Show all views</button>
+            <button id="gen120-compare" class="archive-button" type="button" aria-pressed="true">Show all views</button>
             <button id="gen120-play" class="archive-button" type="button" hidden>Play together</button>
           </div>
           <div class="archive-views">
