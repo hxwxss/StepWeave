@@ -3,6 +3,7 @@
 
   const archive = document.querySelector("#gen120");
   const browser = archive.querySelector("#gen120-browser");
+  const motion = archive.querySelector("#gen120-motion");
   const family = archive.querySelector("#gen120-family");
   const outcome = archive.querySelector("#gen120-outcome");
   const select = archive.querySelector("#gen120-case");
@@ -16,7 +17,8 @@
   const videos = panels.map(panel => panel.querySelector("video"));
   const modeButtons = [...viewPicker.querySelectorAll("button")];
   const metrics = archive.querySelector("#gen120-metrics");
-  const methods = ["GMR flat reference", "TCRS", "NEXUS", "StepWeave", "StepWeave + curriculum"];
+  const walkMethods = ["GMR flat reference", "TCRS", "NEXUS", "StepWeave", "StepWeave + curriculum"];
+  const sideMethods = ["GMR flat reference", "TCRS", "NEXUS", "StepWeave + curriculum"];
   const names = { beam: "Narrow beam", slope: "Slope", stairs: "Stairs", stones: "Stepping stones" };
   const terrainName = code => code.split("+").map(part => names[part] ?? part).join(" + ");
   const percent = value => `${(100 * value).toFixed(1)}%`;
@@ -26,6 +28,8 @@
   let mode = "tracking";
   let showAll = true;
   let revision = 0;
+  let cases;
+  let isSide = false;
 
   if (typeof gen120Data === "undefined" || gen120Data.cases.length !== 120) {
     count.textContent = "The Gen120 archive could not load. Reload the page to try again.";
@@ -34,10 +38,9 @@
     return;
   }
 
-  const cases = gen120Data.cases;
   const sameTerrain = (value, row) => !value || value === row.terrain;
-  const sameOutcome = (value, row) => !value || (value === "pass") === row.methods.at(-1).pass;
-  const candidate = new URLSearchParams(location.search).get("case");
+  const sameOutcome = (value, row) => !value || (value === "pass") === (isSide ? row.ppo : row.methods.at(-1)).pass;
+  const query = new URLSearchParams(location.search);
 
   function updatePlay() {
     play.textContent = videos.some(video => !video.paused && !video.ended) ? "Pause all" : "Play together";
@@ -58,7 +61,8 @@
       const visible = selected && (showAll || mode === view);
       panel.hidden = !visible;
       if (visible) {
-        const path = `./assets/gen120/${view}/${selected.id}`;
+        const root = isSide ? "gen120-side" : "gen120";
+        const path = `./assets/${root}/${view}/${selected.id}`;
         if (video.getAttribute("src") === `${path}.mp4`) return;
         video.pause();
         video.poster = `${path}.webp`;
@@ -81,7 +85,7 @@
     if (!row) return;
 
     archive.querySelector("#gen120-case-title").textContent = `${row.id} · ${terrainName(row.terrain)}`;
-    archive.querySelector("#gen120-link").href = `?case=${row.id}#gen120`;
+    archive.querySelector("#gen120-link").href = `?${isSide ? "motion=side-step&" : ""}case=${row.id}#gen120`;
     const terrain = [
       `Minimum support width ${row.supportWidthCm} cm`,
       `Largest gap ${row.gapCm} cm`,
@@ -91,10 +95,12 @@
     archive.querySelector("#gen120-geometry").textContent = terrain.join(" · ");
     archive.querySelector("#gen120-case-note").textContent =
       row.legacyRamp ? "This case uses an original ramp collider that differs from the intended slope." : "";
-    archive.querySelector("#gen120-ppo-note").textContent =
-      `Same curriculum reference before and after fine-tuning. Zero-shot — ${verdict(row.methods.at(-1))}. PPO — ${verdict(row.ppo)}.`;
+    archive.querySelector("#gen120-ppo-note").textContent = isSide
+      ? "GRAIL after PPO fine-tuning on each method's own references. The zero-shot rollouts are shown in the preceding view."
+      : `Same curriculum reference before and after fine-tuning. Zero-shot — ${verdict(row.methods.at(-1))}. PPO — ${verdict(row.ppo)}.`;
 
     const body = document.createDocumentFragment();
+    const methods = isSide ? sideMethods : walkMethods;
     row.methods.forEach((score, index) => {
       const tr = document.createElement("tr");
       const heading = document.createElement("th");
@@ -102,7 +108,9 @@
       heading.textContent = methods[index];
       tr.append(heading);
       const numbers = [score.cp, score.floatCm, score.penetrationCm, score.vtr];
-      for (const value of [...numbers.map(number => number.toFixed(2)), verdict(score)]) {
+      const values = [...numbers.map(number => number.toFixed(2)), verdict(score)];
+      if (isSide) values.push(`${verdict(score.tuned)}${score.tuned.exit ? " · Reached exit" : ""}`);
+      for (const value of values) {
         const cell = document.createElement("td");
         cell.textContent = value;
         tr.append(cell);
@@ -125,13 +133,32 @@
     renderCase(row);
   }
 
-  Object.entries(gen120Data.dimensions).forEach(([view, size]) => {
-    const video = archive.querySelector(`[data-panel="${view}"] video`);
-    video.style.aspectRatio = size.join(" / ");
-  });
-  const families = [...new Set(cases.map(row => row.terrain))];
-  families.sort((a, b) => terrainName(a).localeCompare(terrainName(b)));
-  family.append(...families.map(code => new Option(terrainName(code), code)));
+  const sideAvailable = typeof gen120SideData !== "undefined" && gen120SideData.cases.length === 120;
+  motion.options[1].disabled = !sideAvailable;
+
+  function selectMotion(preferred) {
+    isSide = sideAvailable && motion.value === "side-step";
+    const data = isSide ? gen120SideData : gen120Data;
+    cases = data.cases;
+    for (const [view, size] of Object.entries(data.dimensions)) {
+      archive.querySelector(`[data-panel="${view}"] video`).style.aspectRatio = size.join(" / ");
+    }
+    const families = [...new Set(cases.map(row => row.terrain))];
+    families.sort((a, b) => terrainName(a).localeCompare(terrainName(b)));
+    family.replaceChildren(new Option("All terrains", ""), ...families.map(code => new Option(terrainName(code), code)));
+    outcome.value = "";
+    archive.querySelector("#gen120-outcome-label").textContent = isSide ? "PPO curriculum outcome" : "Zero-shot curriculum outcome";
+    archive.querySelector("#gen120-ppo-column").hidden = !isSide;
+    const ppoLabel = isSide ? "After PPO" : "PPO before and after";
+    viewPicker.querySelector('[data-view="ppo"]').textContent = ppoLabel;
+    archive.querySelector('[data-panel="ppo"] video').setAttribute("aria-label", ppoLabel);
+    archive.querySelector("#gen120-protocol-note").textContent = isSide
+      ? "The side-step experiments use corrected collision assets. Each method was fine-tuned for 1,000 PPO updates. Fine-tuning and replay use the same 120 terrains."
+      : "The forward-walk experiments use the original Gen120 collision assets. Some ramp colliders differ from their intended slopes. PPO fine-tuning and replay use the same 120 terrains.";
+    filter(preferred || (isSide ? "gen033" : "gen020"));
+  }
+
+  motion.addEventListener("change", () => selectMotion(selected?.id));
   family.addEventListener("change", () => filter(selected?.id));
   outcome.addEventListener("change", () => filter(selected?.id));
   select.addEventListener("change", () => renderCase(cases.find(row => row.id === select.value)));
@@ -165,6 +192,7 @@
     ["play", "pause", "ended"].forEach(event => video.addEventListener(event, updatePlay));
   });
 
-  filter(candidate || "gen020");
+  motion.value = sideAvailable && query.get("motion") === "side-step" ? "side-step" : "walk";
+  selectMotion(query.get("case"));
   browser.hidden = false;
 })();

@@ -420,7 +420,7 @@ footer {
 
 .archive-filters {
   display: grid;
-  grid-template-columns: 1fr 1.12fr 1.25fr;
+  grid-template-columns: 1fr 1.12fr 1.4fr 1.25fr;
   gap: 12px;
 }
 
