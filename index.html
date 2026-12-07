@@ -20,7 +20,8 @@
   <script defer src="./assets/gen120/cases.js"></script>
   <script defer src="./assets/gen120-side/cases.js"></script>
   <script defer src="./assets/gen120-jump/cases.js"></script>
-  <script defer src="./gen120.js?v=5"></script>
+  <script defer src="./assets/gen120-short-run/cases.js"></script>
+  <script defer src="./gen120.js?v=6"></script>
 </head>
 <body>
   <header class="shell topbar">
@@ -73,12 +74,14 @@
           <a class="archive-link" href="?motion=side-step&amp;case=gen033&amp;view=ppo#gen120">Watch side-step before and after PPO</a>
           <span aria-hidden="true"> · </span>
           <a class="archive-link" href="?motion=jump&amp;case=gen002&amp;view=ppo#gen120">Watch jumping before and after PPO</a>
+          <span aria-hidden="true"> · </span>
+          <a class="archive-link" href="?motion=short-run&amp;case=gen003&amp;view=ppo#gen120">Watch the short run before and after PPO</a>
         </div>
       </div>
       <noscript><p class="caption">Enable JavaScript to browse the archive.</p></noscript>
       <div id="gen120-browser" hidden>
         <div class="archive-filters">
-          <label>Source motion<select id="gen120-motion"><option value="walk">Forward walk</option><option value="side-step">Side-step</option><option value="jump">Forward jumps</option></select></label>
+          <label>Source motion<select id="gen120-motion"><option value="walk">Forward walk</option><option value="side-step">Side-step</option><option value="jump">Forward jumps</option><option value="short-run">Short run</option></select></label>
           <label>Terrain<select id="gen120-family"><option value="">All terrains</option></select></label>
           <label><span id="gen120-outcome-label">Zero-shot curriculum outcome</span><select id="gen120-outcome">
             <option value="">All outcomes</option>

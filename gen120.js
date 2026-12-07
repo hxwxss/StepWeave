@@ -53,7 +53,23 @@
     jump: {
       data: typeof gen120JumpData === "undefined" ? null : gen120JumpData,
       folder: "gen120-jump", defaultCase: "gen002",
+      diagnosticHeader: "Flight events after PPO",
+      diagnostic: result => result.flights,
       protocol: "The jump experiments use corrected collision assets with extra runout beyond the original exit. Each method was fine-tuned for 1,000 PPO updates on the same 120 terrains used for replay. Flight events are detected from both feet clearing the local support and returning near a support surface.",
+    },
+    "short-run": {
+      data: typeof gen120ShortRunData === "undefined" ? null : gen120ShortRunData,
+      folder: "gen120-short-run", defaultCase: "gen003",
+      diagnosticHeader: "Obstacle flight events after PPO",
+      diagnostic: result => result.flights,
+      protocol: "The running reference uses 50 frames at 30 Hz. The corrected terrain obstacles and original exit positions are preserved. The exit deck extends to 4.10 m to accommodate runout. Each method was fine-tuned for 1,000 PPO updates and replayed on the same 120 terrains.",
+    },
+    "backward-walk": {
+      data: typeof gen120BackwardData === "undefined" ? null : gen120BackwardData,
+      folder: "gen120-backward", defaultCase: "gen033",
+      diagnosticHeader: "Backward movement after PPO",
+      diagnostic: result => result.backward === null ? "—" : percent(result.backward),
+      protocol: "Backward movement measures the fraction of moving frames within the obstacles that travel opposite the robot's facing direction. Each method was fine-tuned for 1,000 PPO updates and replayed on the same 120 terrains with corrected collision assets.",
     },
   };
   const isComparison = () => currentMotion !== "walk";
@@ -116,7 +132,9 @@
     archive.querySelector("#gen120-case-note").textContent =
       row.legacyRamp ? "This case uses an original ramp collider that differs from the intended slope." : "";
     const exitNote = isComparison() && row.ppo.exit ? " The PPO rollout reached the course exit." : "";
-    const flightNote = currentMotion === "jump" ? ` Detected flight events after PPO: ${row.ppo.flights}.` : "";
+    const diagnostic = datasets[currentMotion].diagnostic;
+    const flightNote = currentMotion === "jump" || currentMotion === "short-run"
+      ? ` Detected flight events after PPO: ${row.ppo.flights}.` : "";
     archive.querySelector("#gen120-ppo-note").textContent =
       `Same curriculum reference before and after fine-tuning. Zero-shot — ${verdict(row.methods.at(-1))}. PPO — ${verdict(row.ppo)}.${exitNote}${flightNote}`;
     allPpo.hidden = !isComparison();
@@ -133,7 +151,7 @@
       const numbers = [score.cp, score.floatCm, score.penetrationCm, score.vtr];
       const values = [...numbers.map(number => number.toFixed(2)), verdict(score)];
       if (isComparison()) values.push(`${verdict(score.tuned)}${score.tuned.exit ? " · Reached exit" : ""}`);
-      if (currentMotion === "jump") values.push(score.tuned.flights);
+      if (diagnostic) values.push(diagnostic(score.tuned));
       for (const value of values) {
         const cell = document.createElement("td");
         cell.textContent = value;
@@ -161,7 +179,7 @@
 
   function selectMotion(preferred) {
     currentMotion = motion.value;
-    const {data, protocol, defaultCase} = datasets[currentMotion];
+    const {data, protocol, defaultCase, diagnosticHeader} = datasets[currentMotion];
     cases = data.cases;
     for (const [view, size] of Object.entries(data.dimensions)) {
       const display = isComparison() && view === "ppo" ? [960, 306] : size;
@@ -173,7 +191,9 @@
     outcome.value = "";
     archive.querySelector("#gen120-outcome-label").textContent = isComparison() ? "PPO curriculum outcome" : "Zero-shot curriculum outcome";
     archive.querySelector("#gen120-ppo-column").hidden = !isComparison();
-    archive.querySelector("#gen120-flight-column").hidden = currentMotion !== "jump";
+    const diagnostic = archive.querySelector("#gen120-flight-column");
+    diagnostic.hidden = !diagnosticHeader;
+    if (diagnosticHeader) diagnostic.textContent = diagnosticHeader;
     archive.querySelector("#gen120-protocol-note").textContent = protocol;
     filter(preferred || defaultCase);
   }
