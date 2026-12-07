@@ -19,7 +19,7 @@
   <script defer src="./demo.js"></script>
   <script defer src="./assets/gen120/cases.js"></script>
   <script defer src="./assets/gen120-side/cases.js"></script>
-  <script defer src="./gen120.js?v=3"></script>
+  <script defer src="./gen120.js?v=4"></script>
 </head>
 <body>
   <header class="shell topbar">
@@ -69,6 +69,7 @@
         <div>
           <h2 id="gen120-title">Gen120 demo archive</h2>
           <p class="caption">Explore all 120 terrains for each source motion, including successes and failures.</p>
+          <a class="archive-link" href="?motion=side-step&amp;case=gen033&amp;view=ppo#gen120">Watch side-step before and after PPO</a>
         </div>
       </div>
       <noscript><p class="caption">Enable JavaScript to browse the archive.</p></noscript>
@@ -111,7 +112,9 @@
             </figure>
             <figure data-panel="ppo" hidden>
               <div class="player"><video controls muted playsinline preload="none" aria-label="GRAIL before and after PPO fine-tuning"></video></div>
-              <figcaption id="gen120-ppo-note" class="caption"></figcaption>
+              <figcaption class="caption"><span id="gen120-ppo-note"></span>
+                <a id="gen120-ppo-all" class="archive-link" hidden>Compare all four methods after PPO</a>
+              </figcaption>
             </figure>
           </div>
           <p id="gen120-playback-status" class="caption" aria-live="polite"></p>

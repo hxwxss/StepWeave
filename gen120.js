@@ -13,6 +13,7 @@
   const compare = archive.querySelector("#gen120-compare");
   const play = archive.querySelector("#gen120-play");
   const playbackStatus = archive.querySelector("#gen120-playback-status");
+  const allPpo = archive.querySelector("#gen120-ppo-all");
   const panels = [...archive.querySelectorAll("[data-panel]")];
   const videos = panels.map(panel => panel.querySelector("video"));
   const modeButtons = [...viewPicker.querySelectorAll("button")];
@@ -62,7 +63,8 @@
       panel.hidden = !visible;
       if (visible) {
         const root = isSide ? "gen120-side" : "gen120";
-        const path = `./assets/${root}/${view}/${selected.id}`;
+        const folder = isSide && view === "ppo" ? "ppo-pair" : view;
+        const path = `./assets/${root}/${folder}/${selected.id}`;
         if (video.getAttribute("src") === `${path}.mp4`) return;
         video.pause();
         video.poster = `${path}.webp`;
@@ -95,9 +97,11 @@
     archive.querySelector("#gen120-geometry").textContent = terrain.join(" · ");
     archive.querySelector("#gen120-case-note").textContent =
       row.legacyRamp ? "This case uses an original ramp collider that differs from the intended slope." : "";
-    archive.querySelector("#gen120-ppo-note").textContent = isSide
-      ? "GRAIL after PPO fine-tuning on each method's own references. The zero-shot rollouts are shown in the preceding view."
-      : `Same curriculum reference before and after fine-tuning. Zero-shot — ${verdict(row.methods.at(-1))}. PPO — ${verdict(row.ppo)}.`;
+    const exitNote = isSide && row.ppo.exit ? " The PPO rollout reached the course exit." : "";
+    archive.querySelector("#gen120-ppo-note").textContent =
+      `Same curriculum reference before and after fine-tuning. Zero-shot — ${verdict(row.methods.at(-1))}. PPO — ${verdict(row.ppo)}.${exitNote}`;
+    allPpo.hidden = !isSide;
+    if (isSide) allPpo.href = `./assets/gen120-side/ppo/${row.id}.mp4`;
 
     const body = document.createDocumentFragment();
     const methods = isSide ? sideMethods : walkMethods;
@@ -141,7 +145,8 @@
     const data = isSide ? gen120SideData : gen120Data;
     cases = data.cases;
     for (const [view, size] of Object.entries(data.dimensions)) {
-      archive.querySelector(`[data-panel="${view}"] video`).style.aspectRatio = size.join(" / ");
+      const display = isSide && view === "ppo" ? [960, 306] : size;
+      archive.querySelector(`[data-panel="${view}"] video`).style.aspectRatio = display.join(" / ");
     }
     const families = [...new Set(cases.map(row => row.terrain))];
     families.sort((a, b) => terrainName(a).localeCompare(terrainName(b)));
@@ -149,9 +154,6 @@
     outcome.value = "";
     archive.querySelector("#gen120-outcome-label").textContent = isSide ? "PPO curriculum outcome" : "Zero-shot curriculum outcome";
     archive.querySelector("#gen120-ppo-column").hidden = !isSide;
-    const ppoLabel = isSide ? "After PPO" : "PPO before and after";
-    viewPicker.querySelector('[data-view="ppo"]').textContent = ppoLabel;
-    archive.querySelector('[data-panel="ppo"] video').setAttribute("aria-label", ppoLabel);
     archive.querySelector("#gen120-protocol-note").textContent = isSide
       ? "The side-step experiments use corrected collision assets. Each method was fine-tuned for 1,000 PPO updates. Fine-tuning and replay use the same 120 terrains."
       : "The forward-walk experiments use the original Gen120 collision assets. Some ramp colliders differ from their intended slopes. PPO fine-tuning and replay use the same 120 terrains.";
@@ -193,6 +195,10 @@
   });
 
   motion.value = sideAvailable && query.get("motion") === "side-step" ? "side-step" : "walk";
+  if (modeButtons.some(button => button.dataset.view === query.get("view"))) {
+    mode = query.get("view");
+    showAll = false;
+  }
   selectMotion(query.get("case"));
   browser.hidden = false;
 })();
