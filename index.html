@@ -21,7 +21,7 @@
   <script defer src="./assets/gen120-side/cases.js"></script>
   <script defer src="./assets/gen120-jump/cases.js"></script>
   <script defer src="./assets/gen120-short-run/cases.js"></script>
-  <script defer src="./gen120.js?v=7"></script>
+  <script defer src="./gen120.js?v=8"></script>
 </head>
 <body>
   <header class="shell topbar">
@@ -85,10 +85,12 @@
         <div class="archive-filters">
           <label>Source motion<select id="gen120-motion"><option value="walk">Forward walk</option><option value="side-step">Side-step</option><option value="jump">Forward jumps</option><option value="short-run">Short run</option></select></label>
           <label>Terrain<select id="gen120-family"><option value="">All terrains</option></select></label>
-          <label><span id="gen120-outcome-label">Zero-shot curriculum outcome</span><select id="gen120-outcome">
+          <label>Curriculum outcome<select id="gen120-outcome">
             <option value="">All outcomes</option>
-            <option value="pass">Strict pass</option>
-            <option value="fail">Strict failure</option>
+            <option value="zero-pass">Zero-shot strict pass</option>
+            <option value="zero-fail">Zero-shot strict failure</option>
+            <option value="pass">PPO strict pass</option>
+            <option value="fail">PPO strict failure</option>
           </select></label>
           <label>Case<select id="gen120-case"></select></label>
         </div>

@@ -75,7 +75,11 @@
     },
   };
   const isComparison = () => currentMotion !== "walk";
-  const sameOutcome = (value, row) => !value || (value === "pass") === (isComparison() ? row.ppo : row.methods.at(-1)).pass;
+  function sameOutcome(value, row) {
+    if (!value) return true;
+    const result = value.startsWith("zero-") ? row.methods.at(-1) : row.ppo;
+    return value.endsWith("pass") === result.pass;
+  }
   const query = new URLSearchParams(location.search);
 
   function updatePlay() {
@@ -192,7 +196,6 @@
     families.sort((a, b) => terrainName(a).localeCompare(terrainName(b)));
     family.replaceChildren(new Option("All terrains", ""), ...families.map(code => new Option(terrainName(code), code)));
     outcome.value = "";
-    archive.querySelector("#gen120-outcome-label").textContent = isComparison() ? "PPO curriculum outcome" : "Zero-shot curriculum outcome";
     archive.querySelector("#gen120-ppo-column").textContent =
       currentMotion === "walk" ? "PPO GRAIL (original references)" : "PPO GRAIL";
     const diagnostic = archive.querySelector("#gen120-flight-column");
