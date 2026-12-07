@@ -26,7 +26,7 @@
 <body>
   <header class="shell topbar">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i></span>StepWeave</a>
-    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#gen120">All 120 cases</a><a href="#motivation">Motivation</a><a href="#method">Method</a></nav>
+    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#gen120">All 120 cases</a><a href="#motivation">Motivation</a></nav>
   </header>
   <main id="top" class="shell">
     <section class="intro" aria-labelledby="title">
@@ -145,11 +145,6 @@
       <p><strong>Synthetic video and physics-based bootstrapping</strong> offer two ways to expand coverage. GRAIL generates human interaction videos from rendered scenes with known geometry and camera parameters, then reconstructs the 3D motion and retargets it to a humanoid.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup> Each clip goes through video generation, reconstruction, and retargeting. PARC (SIGGRAPH 2025) starts from a small set of captured terrain skills. A diffusion model proposes new motions, an RL tracker corrects them in simulation, and the corrected rollouts expand the dataset for the next round.<sup class="cite"><a href="#ref-8" aria-label="Reference 8">[8]</a></sup> The dataset grows through repeated tracker training and simulated execution.</p>
       <p><strong>Kinematic adaptation</strong> takes an existing motion and fits it directly to a target terrain. TCRS anchors stance feet to nearby support surfaces and optimizes swing clearance while preserving the source contact timing. Its foothold adjustments stay close to the original foot path.<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> NEXUS applies contact-aware inverse kinematics at selected frames and interpolates the corrections while retaining the source horizontal root path and orientation.<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> These choices preserve the source motion. When crossing gaps or sparse supports, several successive footholds may need to change together, beyond what local corrections can readily accommodate.</p>
       <p>We introduce <strong>StepWeave</strong>, a method for generating terrain-specific humanoid references from existing flat-ground motions. Given a source motion and a target terrain, StepWeave plans successive footholds jointly, then optimizes a full-body trajectory under terrain constraints. This lets us reuse the same walking, running, or jumping clip across many terrain layouts and generate new motion–terrain pairs for downstream tracking.</p>
-    </section>
-
-    <section id="method" class="method" aria-labelledby="method-title">
-      <h2 id="method-title">StepWeave plans successive footholds together</h2>
-      <p>Given a flat-ground walk and a target terrain, StepWeave preserves the walk’s contact timing and searches for compatible left and right footholds on the target geometry under terrain constraints. The resulting sequence guides the synthesis of a full-body reference that an existing tracker can execute, so one source walk can be re-optimized for many different terrains.</p>
     </section>
 
     <section id="references" class="refs" aria-labelledby="refs-title">
