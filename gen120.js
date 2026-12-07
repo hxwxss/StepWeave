@@ -13,7 +13,7 @@
   const compare = archive.querySelector("#gen120-compare");
   const play = archive.querySelector("#gen120-play");
   const playbackStatus = archive.querySelector("#gen120-playback-status");
-  const allPpo = archive.querySelector("#gen120-ppo-all");
+  const ppoPair = archive.querySelector("#gen120-ppo-pair");
   const panels = [...archive.querySelectorAll("[data-panel]")];
   const videos = panels.map(panel => panel.querySelector("video"));
   const modeButtons = [...viewPicker.querySelectorAll("button")];
@@ -43,6 +43,8 @@
   const datasets = {
     walk: {
       data: gen120Data, folder: "gen120", defaultCase: "gen020",
+      ppoFolder: "ppo-comparison", pairFolder: "ppo",
+      ppoNote: "Each method uses its own fine-tuned policy. The forward-walk PPO videos use the original TCRS and NEXUS training references. The reference and zero-shot panels use their later versions. No matched GMR fine-tuning is available for forward walk.",
       protocol: "The forward-walk experiments use the original Gen120 collision assets. Some ramp colliders differ from their intended slopes. PPO fine-tuning and replay use the same 120 terrains.",
     },
     "side-step": {
@@ -95,9 +97,9 @@
       const visible = selected && (showAll || mode === view);
       panel.hidden = !visible;
       if (visible) {
-        const root = datasets[currentMotion].folder;
-        const folder = isComparison() && view === "ppo" ? "ppo-pair" : view;
-        const path = `./assets/${root}/${folder}/${selected.id}`;
+        const dataset = datasets[currentMotion];
+        const folder = view === "ppo" ? dataset.ppoFolder ?? view : view;
+        const path = `./assets/${dataset.folder}/${folder}/${selected.id}`;
         if (video.getAttribute("src") === `${path}.mp4`) return;
         video.pause();
         video.poster = `${path}.webp`;
@@ -131,14 +133,15 @@
     archive.querySelector("#gen120-geometry").textContent = terrain.join(" · ");
     archive.querySelector("#gen120-case-note").textContent =
       row.legacyRamp ? "This case uses an original ramp collider that differs from the intended slope." : "";
-    const exitNote = isComparison() && row.ppo.exit ? " The PPO rollout reached the course exit." : "";
-    const diagnostic = datasets[currentMotion].diagnostic;
+    const exitNote = row.ppo.exit ? " The curriculum rollout reached the course exit." : "";
+    const dataset = datasets[currentMotion];
+    const diagnostic = dataset.diagnostic;
     const flightNote = currentMotion === "jump" || currentMotion === "short-run"
-      ? ` Detected flight events after PPO: ${row.ppo.flights}.` : "";
+      ? ` Detected curriculum flight events after PPO: ${row.ppo.flights}.` : "";
     archive.querySelector("#gen120-ppo-note").textContent =
-      `Same curriculum reference before and after fine-tuning. Zero-shot — ${verdict(row.methods.at(-1))}. PPO — ${verdict(row.ppo)}.${exitNote}${flightNote}`;
-    allPpo.hidden = !isComparison();
-    if (isComparison()) allPpo.href = `./assets/${datasets[currentMotion].folder}/ppo/${row.id}.mp4`;
+      (dataset.ppoNote ?? "Each reference is tracked by its own fine-tuned GRAIL policy.")
+      + ` Curriculum — ${verdict(row.ppo)}.${exitNote}${flightNote} `;
+    ppoPair.href = `./assets/${dataset.folder}/${dataset.pairFolder ?? "ppo-pair"}/${row.id}.mp4`;
 
     const body = document.createDocumentFragment();
     const methods = isComparison() ? comparisonMethods : walkMethods;
@@ -150,7 +153,7 @@
       tr.append(heading);
       const numbers = [score.cp, score.floatCm, score.penetrationCm, score.vtr];
       const values = [...numbers.map(number => number.toFixed(2)), verdict(score)];
-      if (isComparison()) values.push(`${verdict(score.tuned)}${score.tuned.exit ? " · Reached exit" : ""}`);
+      values.push(score.tuned ? `${verdict(score.tuned)}${score.tuned.exit ? " · Reached exit" : ""}` : "—");
       if (diagnostic) values.push(diagnostic(score.tuned));
       for (const value of values) {
         const cell = document.createElement("td");
@@ -182,7 +185,7 @@
     const {data, protocol, defaultCase, diagnosticHeader} = datasets[currentMotion];
     cases = data.cases;
     for (const [view, size] of Object.entries(data.dimensions)) {
-      const display = isComparison() && view === "ppo" ? [960, 306] : size;
+      const display = view === "ppo" ? [960, 612] : size;
       archive.querySelector(`[data-panel="${view}"] video`).style.aspectRatio = display.join(" / ");
     }
     const families = [...new Set(cases.map(row => row.terrain))];
@@ -190,7 +193,8 @@
     family.replaceChildren(new Option("All terrains", ""), ...families.map(code => new Option(terrainName(code), code)));
     outcome.value = "";
     archive.querySelector("#gen120-outcome-label").textContent = isComparison() ? "PPO curriculum outcome" : "Zero-shot curriculum outcome";
-    archive.querySelector("#gen120-ppo-column").hidden = !isComparison();
+    archive.querySelector("#gen120-ppo-column").textContent =
+      currentMotion === "walk" ? "PPO GRAIL (original references)" : "PPO GRAIL";
     const diagnostic = archive.querySelector("#gen120-flight-column");
     diagnostic.hidden = !diagnosticHeader;
     if (diagnosticHeader) diagnostic.textContent = diagnosticHeader;
