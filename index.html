@@ -19,7 +19,8 @@
   <script defer src="./demo.js"></script>
   <script defer src="./assets/gen120/cases.js"></script>
   <script defer src="./assets/gen120-side/cases.js"></script>
-  <script defer src="./gen120.js?v=4"></script>
+  <script defer src="./assets/gen120-jump/cases.js"></script>
+  <script defer src="./gen120.js?v=5"></script>
 </head>
 <body>
   <header class="shell topbar">
@@ -70,12 +71,14 @@
           <h2 id="gen120-title">Gen120 demo archive</h2>
           <p class="caption">Explore all 120 terrains for each source motion, including successes and failures.</p>
           <a class="archive-link" href="?motion=side-step&amp;case=gen033&amp;view=ppo#gen120">Watch side-step before and after PPO</a>
+          <span aria-hidden="true"> · </span>
+          <a class="archive-link" href="?motion=jump&amp;case=gen002&amp;view=ppo#gen120">Watch jumping before and after PPO</a>
         </div>
       </div>
       <noscript><p class="caption">Enable JavaScript to browse the archive.</p></noscript>
       <div id="gen120-browser" hidden>
         <div class="archive-filters">
-          <label>Source motion<select id="gen120-motion"><option value="walk">Forward walk</option><option value="side-step">Side-step</option></select></label>
+          <label>Source motion<select id="gen120-motion"><option value="walk">Forward walk</option><option value="side-step">Side-step</option><option value="jump">Forward jumps</option></select></label>
           <label>Terrain<select id="gen120-family"><option value="">All terrains</option></select></label>
           <label><span id="gen120-outcome-label">Zero-shot curriculum outcome</span><select id="gen120-outcome">
             <option value="">All outcomes</option>
@@ -120,7 +123,7 @@
           <p id="gen120-playback-status" class="caption" aria-live="polite"></p>
           <div class="archive-metrics" tabindex="0" role="region" aria-label="Scroll to view case metrics">
             <table aria-label="Case metrics">
-              <thead><tr><th scope="col">Reference method</th><th scope="col">CP (%)</th><th scope="col">Float (cm)</th><th scope="col">Penetration (cm)</th><th scope="col">VTR (%)</th><th scope="col">Zero-shot GRAIL</th><th id="gen120-ppo-column" scope="col" hidden>PPO GRAIL</th></tr></thead>
+              <thead><tr><th scope="col">Reference method</th><th scope="col">CP (%)</th><th scope="col">Float (cm)</th><th scope="col">Penetration (cm)</th><th scope="col">VTR (%)</th><th scope="col">Zero-shot GRAIL</th><th id="gen120-ppo-column" scope="col" hidden>PPO GRAIL</th><th id="gen120-flight-column" scope="col" hidden>Flight events after PPO</th></tr></thead>
               <tbody id="gen120-metrics"></tbody>
             </table>
           </div>
