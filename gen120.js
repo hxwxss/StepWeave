@@ -14,6 +14,7 @@
   const play = archive.querySelector("#gen120-play");
   const playbackStatus = archive.querySelector("#gen120-playback-status");
   const ppoPair = archive.querySelector("#gen120-ppo-pair");
+  const ppoAblation = archive.querySelector("#gen120-ppo-ablation");
   const panels = [...archive.querySelectorAll("[data-panel]")];
   const videos = panels.map(panel => panel.querySelector("video"));
   const modeButtons = [...viewPicker.querySelectorAll("button")];
@@ -43,8 +44,8 @@
   const datasets = {
     walk: {
       data: gen120Data, folder: "gen120", defaultCase: "gen020",
-      ppoFolder: "ppo-comparison", pairFolder: "ppo",
-      ppoNote: "Each method uses its own fine-tuned policy. The forward-walk PPO videos use the original TCRS and NEXUS training references. The reference and zero-shot panels use their later versions. No matched GMR fine-tuning is available for forward walk.",
+      ppoFolder: "ppo-matched", pairFolder: "ppo", ablationFolder: "ppo-comparison",
+      ppoNote: "Each method uses its own fine-tuned policy. The forward-walk PPO videos use the original TCRS and NEXUS training references. The reference and zero-shot panels use their later versions.",
       protocol: "The forward-walk experiments use the original Gen120 collision assets. Some ramp colliders differ from their intended slopes. PPO fine-tuning and replay use the same 120 terrains.",
     },
     "side-step": {
@@ -146,6 +147,10 @@
       (dataset.ppoNote ?? "Each reference is tracked by its own fine-tuned GRAIL policy.")
       + ` Curriculum — ${verdict(row.ppo)}.${exitNote}${flightNote} `;
     ppoPair.href = `./assets/${dataset.folder}/${dataset.pairFolder ?? "ppo-pair"}/${row.id}.mp4`;
+    ppoAblation.hidden = !dataset.ablationFolder;
+    if (dataset.ablationFolder) {
+      ppoAblation.href = `./assets/${dataset.folder}/${dataset.ablationFolder}/${row.id}.mp4`;
+    }
 
     const body = document.createDocumentFragment();
     const methods = isComparison() ? comparisonMethods : walkMethods;
