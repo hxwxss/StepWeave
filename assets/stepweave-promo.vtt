@@ -1,0 +1,44 @@
+WEBVTT
+
+1
+00:00:03.920 --> 00:00:09.418
+Flat-ground motion is easy to reuse. Terrain
+interaction is harder to capture, because each new
+
+2
+00:00:09.418 --> 00:00:11.816
+surface changes where the robot can step.
+
+3
+00:00:12.720 --> 00:00:18.552
+Here, the same forward walk becomes a reference for
+stepping stones, a slope, and a narrow beam.
+
+4
+00:00:19.820 --> 00:00:25.626
+StepWeave keeps the source contact timing and plans
+successive left and right footholds together, using
+
+5
+00:00:25.626 --> 00:00:26.708
+the target terrain.
+
+6
+00:00:28.153 --> 00:00:34.500
+The optimizer adjusts root translation and leg joints.
+It draws stance feet toward their planned footholds
+
+7
+00:00:34.500 --> 00:00:39.457
+and penalizes sole samples outside the support
+boundary or penetrating the terrain.
+
+8
+00:00:40.187 --> 00:00:45.758
+After five thousand matched PPO updates, the tracker
+trained on StepWeave references reaches ninety point
+
+9
+00:00:45.758 --> 00:00:50.579
+eight percent strict completion in Isaac Lab and
+eighty-eight point five percent in MuJoCo.

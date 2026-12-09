@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="StepWeave turns a single flat-ground walk into terrain-adapted humanoid motion through terrain-constrained optimization and paired foothold planning.">
+  <meta name="description" content="Scalable Terrain-Aware Humanoid Motion Adaptation from Flat-Ground References.">
   <meta name="theme-color" content="#f8f7fe">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hxwxss.github.io/StepWeave/">
-  <meta property="og:title" content="StepWeave — One Walk, Many Terrains">
-  <meta property="og:description" content="Terrain-adapted humanoid motion from a single flat-ground walk, via terrain-constrained optimization and paired foothold planning.">
-  <meta property="og:image" content="https://hxwxss.github.io/StepWeave/assets/gen020-original.webp">
+  <meta property="og:title" content="StepWeave">
+  <meta property="og:description" content="Scalable Terrain-Aware Humanoid Motion Adaptation from Flat-Ground References.">
+  <meta property="og:image" content="https://hxwxss.github.io/StepWeave/assets/stepweave-promo.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://hxwxss.github.io/StepWeave/assets/gen020-original.webp">
+  <meta name="twitter:image" content="https://hxwxss.github.io/StepWeave/assets/stepweave-promo.webp">
   <link rel="canonical" href="https://hxwxss.github.io/StepWeave/">
-  <title>StepWeave — One Walk, Many Terrains</title>
-  <link rel="stylesheet" href="./style.css?v=method-results">
+  <title>StepWeave — Scalable Terrain-Aware Humanoid Motion Adaptation from Flat-Ground References</title>
+  <link rel="stylesheet" href="./style.css?v=promo-method">
   <script defer src="./assets/showcase-data.js"></script>
   <script defer src="./demo.js"></script>
   <script defer src="./assets/gen120/cases.js?v=3"></script>
@@ -27,44 +27,31 @@
 <body>
   <header class="shell topbar">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i></span>StepWeave</a>
-    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#method">Method</a><a href="#results">Results</a><a href="#gen120">All 120 cases</a><a href="#motivation">Motivation</a></nav>
+    <nav aria-label="Project sections"><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#results">Results</a><a href="#demos">Demos</a><a href="#gen120">Gen120 archive</a></nav>
   </header>
   <main id="top" class="shell">
     <section class="intro" aria-labelledby="title">
       <h1 id="title">StepWeave</h1>
-      <p class="lead">One Walk, Many Terrains.</p>
-      <p class="authors">Yuxuan Cheng · Anran Lin · Yiwei Zuo</p>
+      <p class="lead">Scalable Terrain-Aware Humanoid Motion Adaptation from Flat-Ground References</p>
+      <p class="authors">Yuxuan Cheng · Anran Lin · Yiwei Zuo · Xiaoguang Han<sup aria-label="corresponding author">*</sup></p>
       <p class="affiliation">The Chinese University of Hong Kong, Shenzhen</p>
-      <p class="intro-note">Generate terrain-aware humanoid motion from a single flat-ground walk.</p>
+      <p class="author-note">* Corresponding author</p>
     </section>
 
-    <section id="demos" class="demo" aria-labelledby="case-title">
-      <div class="demo-head">
-        <div><h2 id="case-title">Stepping stones</h2><p id="case-id">gen020 · Unitree G1 simulation</p></div>
-        <div id="terrain-picker" class="terrain-picker" role="group" aria-label="Select terrain"></div>
-      </div>
-      <div class="player" role="group" aria-label="Five-way tracking comparison">
-        <div class="frames">
-          <video id="tracking" playsinline muted preload="metadata" poster="./assets/gen020-original.webp" controls aria-label="Synchronized original GRAIL recordings">
-            <source src="./assets/gen020-original.mp4" type="video/mp4">
-          </video>
-          <div id="method-labels" class="method-labels">
-            <div data-method="pairwidth" class="tile ours"><span class="sr-only">StepWeave</span><span class="outcome"></span></div>
-            <div data-method="raw" class="tile"><span class="sr-only">GMR</span><span class="outcome"></span></div>
-            <div data-method="umr" class="tile"><span class="sr-only">UMR</span><span class="outcome"></span></div>
-            <div data-method="tcrs" class="tile"><span class="sr-only">TCRS</span><span class="outcome"></span></div>
-            <div data-method="nexus" class="tile"><span class="sr-only">NEXUS</span><span class="outcome"></span></div>
-          </div>
-        </div>
-        <div class="transport" id="transport" hidden>
-          <button id="play" class="play" type="button">Play</button>
-          <input id="seek" type="range" min="0" max="3.96" step="0.02" value="0" aria-label="Playback position">
-          <output id="time" for="seek">0.00 / 3.96 s</output>
-        </div>
-      </div>
-      <p id="case-result" class="caption case-result" aria-live="polite"></p>
-      <p class="caption">All five runs use the same simulated terrain and the same GRAIL tracking policy<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup>, applied zero-shot. Each baseline supplies its own reference motion: GMR<sup class="cite"><a href="#ref-2" aria-label="Reference 2">[2]</a></sup> and UMR<sup class="cite"><a href="#ref-3" aria-label="Reference 3">[3]</a></sup> retarget the source motion, TCRS<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> synthesizes a terrain-conformal reference, and NEXUS<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> adapts the motion with terrain perception. StepWeave plans paired footholds under terrain constraints.</p>
-      <p class="caption">Badges report the offline tracking criteria over the full original rollouts, with the first violation time when applicable.</p>
+    <section id="promo" class="promo" aria-label="StepWeave project video">
+      <video controls playsinline preload="metadata" poster="./assets/stepweave-promo.webp" aria-label="StepWeave promotional video">
+        <source src="./assets/stepweave-promo.mp4" type="video/mp4">
+        <track kind="captions" src="./assets/stepweave-promo.vtt" srclang="en" label="English">
+      </video>
+    </section>
+
+    <section id="motivation" class="motivation" aria-labelledby="motivation-title">
+      <h2 id="motivation-title">Why terrain motion data is hard to scale</h2>
+      <p>Humanoid motion data is abundant on flat ground. What remains scarce is motion paired with the terrain it interacts with. A dataset for walking, running, and jumping needs to cover many combinations of motion and geometry. Changing the spacing of stepping stones, the height of a stair, or the width of a landing can change where a motion needs to make contact.</p>
+      <p><strong>Direct capture</strong> provides real examples of these interactions. SLOPER4D (CVPR 2023) pairs human motion recorded with wearable IMUs with scenes scanned using LiDAR and cameras.<sup class="cite"><a href="#ref-6" aria-label="Reference 6">[6]</a></sup> MeshMimic uses a subset of SLOPER4D to evaluate its motion and scene reconstruction.<sup class="cite"><a href="#ref-7" aria-label="Reference 7">[7]</a></sup> Extending this coverage requires new recording sessions, instrumented performers, and calibrated sensors.</p>
+      <p><strong>Synthetic video and physics-based bootstrapping</strong> offer two ways to expand coverage. GRAIL generates human interaction videos from rendered scenes with known geometry and camera parameters, then reconstructs the 3D motion and retargets it to a humanoid.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup> Each clip goes through video generation, reconstruction, and retargeting. PARC (SIGGRAPH 2025) starts from a small set of captured terrain skills. A diffusion model proposes new motions, an RL tracker corrects them in simulation, and the corrected rollouts expand the dataset for the next round.<sup class="cite"><a href="#ref-8" aria-label="Reference 8">[8]</a></sup> The dataset grows through repeated tracker training and simulated execution.</p>
+      <p><strong>Kinematic adaptation</strong> takes an existing motion and fits it directly to a target terrain. TCRS anchors stance feet to nearby support surfaces and optimizes swing clearance while preserving the source contact timing. Its foothold adjustments stay close to the original foot path.<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> NEXUS applies contact-aware inverse kinematics at selected frames and interpolates the corrections while retaining the source horizontal root path and orientation.<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> These choices preserve the source motion. When crossing gaps or sparse supports, several successive footholds may need to change together, beyond what local corrections can readily accommodate.</p>
+      <p>We introduce <strong>StepWeave</strong>, a method for generating terrain-specific humanoid references from existing flat-ground motions. Given a source motion and a target terrain, StepWeave plans successive footholds jointly, then optimizes a full-body trajectory under terrain constraints. This lets us reuse the same walking, running, or jumping clip across many terrain layouts and generate new motion–terrain pairs for downstream tracking.</p>
     </section>
 
     <section id="method" class="method" aria-labelledby="method-title">
@@ -95,6 +82,35 @@
         </table>
       </div>
       <p class="caption">IL = Isaac Lab. MJ = MuJoCo. Each source motion contributes 120 tasks. Each tracker is evaluated against its corresponding reference library on the same task IDs used for fine-tuning. Both simulators use the same checkpoint for each method.</p>
+    </section>
+
+    <section id="demos" class="demo" aria-labelledby="case-title">
+      <div class="demo-head">
+        <div><h2 id="case-title">Stepping stones</h2><p id="case-id">gen020 · Unitree G1 simulation</p></div>
+        <div id="terrain-picker" class="terrain-picker" role="group" aria-label="Select terrain"></div>
+      </div>
+      <div class="player" role="group" aria-label="Five-way tracking comparison">
+        <div class="frames">
+          <video id="tracking" playsinline muted preload="metadata" poster="./assets/gen020-original.webp" controls aria-label="Synchronized original GRAIL recordings">
+            <source src="./assets/gen020-original.mp4" type="video/mp4">
+          </video>
+          <div id="method-labels" class="method-labels">
+            <div data-method="pairwidth" class="tile ours"><span class="sr-only">StepWeave</span><span class="outcome"></span></div>
+            <div data-method="raw" class="tile"><span class="sr-only">GMR</span><span class="outcome"></span></div>
+            <div data-method="umr" class="tile"><span class="sr-only">UMR</span><span class="outcome"></span></div>
+            <div data-method="tcrs" class="tile"><span class="sr-only">TCRS</span><span class="outcome"></span></div>
+            <div data-method="nexus" class="tile"><span class="sr-only">NEXUS</span><span class="outcome"></span></div>
+          </div>
+        </div>
+        <div class="transport" id="transport" hidden>
+          <button id="play" class="play" type="button">Play</button>
+          <input id="seek" type="range" min="0" max="3.96" step="0.02" value="0" aria-label="Playback position">
+          <output id="time" for="seek">0.00 / 3.96 s</output>
+        </div>
+      </div>
+      <p id="case-result" class="caption case-result" aria-live="polite"></p>
+      <p class="caption">All five runs use the same simulated terrain and the same GRAIL tracking policy<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup>, applied zero-shot. Each baseline supplies its own reference motion: GMR<sup class="cite"><a href="#ref-2" aria-label="Reference 2">[2]</a></sup> and UMR<sup class="cite"><a href="#ref-3" aria-label="Reference 3">[3]</a></sup> retarget the source motion, TCRS<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> synthesizes a terrain-conformal reference, and NEXUS<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> adapts the motion with terrain perception. StepWeave plans paired footholds under terrain constraints.</p>
+      <p class="caption">Badges report the offline tracking criteria over the full original rollouts, with the first violation time when applicable.</p>
     </section>
 
     <section id="gen120" class="demo archive" aria-labelledby="gen120-title">
@@ -174,15 +190,6 @@
       <p id="gen120-protocol-note" class="caption"></p>
     </section>
 
-    <section id="motivation" class="motivation" aria-labelledby="motivation-title">
-      <h2 id="motivation-title">Why terrain motion data is hard to scale</h2>
-      <p>Humanoid motion data is abundant on flat ground. What remains scarce is motion paired with the terrain it interacts with. A dataset for walking, running, and jumping needs to cover many combinations of motion and geometry. Changing the spacing of stepping stones, the height of a stair, or the width of a landing can change where a motion needs to make contact.</p>
-      <p><strong>Direct capture</strong> provides real examples of these interactions. SLOPER4D (CVPR 2023) pairs human motion recorded with wearable IMUs with scenes scanned using LiDAR and cameras.<sup class="cite"><a href="#ref-6" aria-label="Reference 6">[6]</a></sup> MeshMimic uses a subset of SLOPER4D to evaluate its motion and scene reconstruction.<sup class="cite"><a href="#ref-7" aria-label="Reference 7">[7]</a></sup> Extending this coverage requires new recording sessions, instrumented performers, and calibrated sensors.</p>
-      <p><strong>Synthetic video and physics-based bootstrapping</strong> offer two ways to expand coverage. GRAIL generates human interaction videos from rendered scenes with known geometry and camera parameters, then reconstructs the 3D motion and retargets it to a humanoid.<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup> Each clip goes through video generation, reconstruction, and retargeting. PARC (SIGGRAPH 2025) starts from a small set of captured terrain skills. A diffusion model proposes new motions, an RL tracker corrects them in simulation, and the corrected rollouts expand the dataset for the next round.<sup class="cite"><a href="#ref-8" aria-label="Reference 8">[8]</a></sup> The dataset grows through repeated tracker training and simulated execution.</p>
-      <p><strong>Kinematic adaptation</strong> takes an existing motion and fits it directly to a target terrain. TCRS anchors stance feet to nearby support surfaces and optimizes swing clearance while preserving the source contact timing. Its foothold adjustments stay close to the original foot path.<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> NEXUS applies contact-aware inverse kinematics at selected frames and interpolates the corrections while retaining the source horizontal root path and orientation.<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> These choices preserve the source motion. When crossing gaps or sparse supports, several successive footholds may need to change together, beyond what local corrections can readily accommodate.</p>
-      <p>We introduce <strong>StepWeave</strong>, a method for generating terrain-specific humanoid references from existing flat-ground motions. Given a source motion and a target terrain, StepWeave plans successive footholds jointly, then optimizes a full-body trajectory under terrain constraints. This lets us reuse the same walking, running, or jumping clip across many terrain layouts and generate new motion–terrain pairs for downstream tracking.</p>
-    </section>
-
     <section id="references" class="refs" aria-labelledby="refs-title">
       <h2 id="refs-title">References</h2>
       <ol>
@@ -198,7 +205,7 @@
     </section>
 
     <p class="contact">StepWeave is an ongoing project. If you are interested in this direction or have suggestions, feel free to reach out on WeChat <b>Yuxuan_CHENG02</b> — we are actively looking for potential collaborations.</p>
-    <footer>StepWeave · One Walk, Many Terrains</footer>
+    <footer>StepWeave</footer>
   </main>
 </body>
 </html>
