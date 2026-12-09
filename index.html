@@ -14,7 +14,7 @@
   <meta name="twitter:image" content="https://hxwxss.github.io/StepWeave/assets/gen020-original.webp">
   <link rel="canonical" href="https://hxwxss.github.io/StepWeave/">
   <title>StepWeave — One Walk, Many Terrains</title>
-  <link rel="stylesheet" href="./style.css?v=gen120-side">
+  <link rel="stylesheet" href="./style.css?v=method-results">
   <script defer src="./assets/showcase-data.js"></script>
   <script defer src="./demo.js"></script>
   <script defer src="./assets/gen120/cases.js?v=3"></script>
@@ -27,7 +27,7 @@
 <body>
   <header class="shell topbar">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i></span>StepWeave</a>
-    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#gen120">All 120 cases</a><a href="#motivation">Motivation</a></nav>
+    <nav aria-label="Project sections"><a href="#demos">Demos</a><a href="#method">Method</a><a href="#results">Results</a><a href="#gen120">All 120 cases</a><a href="#motivation">Motivation</a></nav>
   </header>
   <main id="top" class="shell">
     <section class="intro" aria-labelledby="title">
@@ -65,6 +65,36 @@
       <p id="case-result" class="caption case-result" aria-live="polite"></p>
       <p class="caption">All five runs use the same simulated terrain and the same GRAIL tracking policy<sup class="cite"><a href="#ref-1" aria-label="Reference 1">[1]</a></sup>, applied zero-shot. Each baseline supplies its own reference motion: GMR<sup class="cite"><a href="#ref-2" aria-label="Reference 2">[2]</a></sup> and UMR<sup class="cite"><a href="#ref-3" aria-label="Reference 3">[3]</a></sup> retarget the source motion, TCRS<sup class="cite"><a href="#ref-4" aria-label="Reference 4">[4]</a></sup> synthesizes a terrain-conformal reference, and NEXUS<sup class="cite"><a href="#ref-5" aria-label="Reference 5">[5]</a></sup> adapts the motion with terrain perception. StepWeave plans paired footholds under terrain constraints.</p>
       <p class="caption">Badges report the offline tracking criteria over the full original rollouts, with the first violation time when applicable.</p>
+    </section>
+
+    <section id="method" class="method" aria-labelledby="method-title">
+      <h2 id="method-title">Method overview</h2>
+      <figure class="method-figure">
+        <a href="./assets/stepweave-method.png" aria-label="Open the full-size StepWeave method figure">
+          <img src="./assets/stepweave-method.png" width="2040" height="813" loading="lazy" alt="StepWeave takes a flat-ground motion and a target terrain, infers stance intervals, jointly selects four-point footholds and refines leg pose and pelvis over a terrain-height schedule. Outputs show stairs, a narrow beam and stepping stones.">
+        </a>
+        <figcaption class="caption">StepWeave plans successive footholds and refines the motion across progressively higher terrain before exporting a reference at full height.</figcaption>
+      </figure>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-title">
+      <h2 id="results-title">Tracking across five source motions</h2>
+      <div class="archive-metrics main-results" tabindex="0" role="region" aria-label="Strict completion results by source motion and simulator">
+        <table>
+          <caption>Strict completion rate (%) after 5,000 matched PPO updates</caption>
+          <thead>
+            <tr><th scope="col" rowspan="2">Training references</th><th scope="colgroup" colspan="2">Forward walk</th><th scope="colgroup" colspan="2">Side-step</th><th scope="colgroup" colspan="2">Jump</th><th scope="colgroup" colspan="2">Short run</th><th scope="colgroup" colspan="2">Backward walk</th><th scope="colgroup" colspan="2">Overall</th></tr>
+            <tr><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">GMR</th><td>27.5</td><td>18.3</td><td>90.8</td><td>95.0</td><td>45.8</td><td>35.8</td><td>54.2</td><td>35.0</td><td>44.2</td><td>45.0</td><td class=overall>52.5</td><td class=overall>45.8</td></tr>
+            <tr><th scope="row">TCRS</th><td>86.7</td><td>75.8</td><td>69.2</td><td>65.8</td><td>35.8</td><td>26.7</td><td>90.0</td><td>48.3</td><td>21.7</td><td>18.3</td><td class=overall>60.7</td><td class=overall>47.0</td></tr>
+            <tr><th scope="row">NEXUS</th><td>68.3</td><td>57.5</td><td>45.0</td><td>37.5</td><td>34.2</td><td>9.2</td><td>83.3</td><td>53.3</td><td>19.2</td><td>21.7</td><td class=overall>50.0</td><td class=overall>35.8</td></tr>
+            <tr class="archive-curriculum"><th scope="row">StepWeave</th><td>90.8</td><td>88.3</td><td>99.2</td><td>98.3</td><td>76.7</td><td>71.7</td><td>98.3</td><td>98.3</td><td>89.2</td><td>85.8</td><td class=overall>90.8</td><td class=overall>88.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">IL = Isaac Lab. MJ = MuJoCo. Each source motion contributes 120 tasks. Each tracker is evaluated against its corresponding reference library on the same task IDs used for fine-tuning. Both simulators use the same checkpoint for each method.</p>
     </section>
 
     <section id="gen120" class="demo archive" aria-labelledby="gen120-title">

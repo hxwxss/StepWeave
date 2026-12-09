@@ -323,6 +323,7 @@ output {
 
 .motivation,
 .method,
+.results,
 .refs {
   margin-top: clamp(36px,6vw,68px);
 }
@@ -550,6 +551,53 @@ footer {
 
 .archive-curriculum {
   background: #f5f0ff;
+}
+
+.method-figure {
+  margin: 16px 0 0;
+}
+
+.method-figure a,
+.method-figure img {
+  display: block;
+}
+
+.method-figure a {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(8px, 2vw, 18px);
+  background: white;
+}
+
+.method-figure img {
+  width: 100%;
+  height: auto;
+}
+
+.main-results table {
+  min-width: 920px;
+  background: white;
+  text-align: center;
+}
+
+.main-results caption {
+  text-align: left;
+  padding: 12px;
+  font-weight: 650;
+}
+
+.main-results tr > :first-child:is(th[scope="row"], th[rowspan]) {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.main-results th,
+.main-results td {
+  padding-inline: 8px;
+}
+
+.main-results .overall {
+  font-weight: 720;
 }
 
 @media(max-width:700px) {
