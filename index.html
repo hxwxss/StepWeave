@@ -14,7 +14,7 @@
   <meta name="twitter:image" content="https://hxwxss.github.io/StepWeave/assets/stepweave-promo.webp">
   <link rel="canonical" href="https://hxwxss.github.io/StepWeave/">
   <title>StepWeave — Scalable Terrain-Aware Humanoid Motion Adaptation from Flat-Ground References</title>
-  <link rel="stylesheet" href="./style.css?v=promo-method">
+  <link rel="stylesheet" href="./style.css?v=paper-results">
   <script defer src="./assets/showcase-data.js"></script>
   <script defer src="./demo.js"></script>
   <script defer src="./assets/gen120/cases.js?v=3"></script>
@@ -65,10 +65,25 @@
     </section>
 
     <section id="results" class="results" aria-labelledby="results-title">
-      <h2 id="results-title">Tracking across five source motions</h2>
+      <h2 id="results-title">Experimental results</h2>
+      <div id="reference-quality" class="archive-metrics main-results kinematic-results" tabindex="0" role="region" aria-label="Kinematic quality of the generated references">
+        <table>
+          <caption>Table I. Kinematic quality of the generated references</caption>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">CP (%) ↑</th><th scope="col">Float (cm) ↓</th><th scope="col">Pen. (cm) ↓</th><th scope="col">VTR (%) ↑</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">GMR</th><td>22.0</td><td>4.808</td><td>5.527</td><td>52.7</td></tr>
+            <tr><th scope="row">TCRS</th><td>9.0</td><td>5.549</td><td>1.071</td><td>82.4</td></tr>
+            <tr><th scope="row">NEXUS</th><td>11.0</td><td>5.830</td><td>1.290</td><td>83.2</td></tr>
+            <tr class="archive-curriculum"><th scope="row">StepWeave</th><td><strong>67.7</strong></td><td><strong>1.430</strong></td><td><strong>0.371</strong></td><td><strong>95.2</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">CP = contact preservation. Float measures separation at expected contacts. Pen. measures mean framewise whole-body penetration. VTR = valid time ratio. Scores weight the five source-motion cohorts equally.</p>
       <div class="archive-metrics main-results" tabindex="0" role="region" aria-label="Strict completion results by source motion and simulator">
         <table>
-          <caption>Strict completion rate (%) after 5,000 matched PPO updates</caption>
+          <caption>Table II. Strict completion rate (%) after 5,000 matched PPO updates</caption>
           <thead>
             <tr><th scope="col" rowspan="2">Training references</th><th scope="colgroup" colspan="2">Forward walk</th><th scope="colgroup" colspan="2">Side-step</th><th scope="colgroup" colspan="2">Jump</th><th scope="colgroup" colspan="2">Short run</th><th scope="colgroup" colspan="2">Backward walk</th><th scope="colgroup" colspan="2">Overall</th></tr>
             <tr><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th><th scope="col">IL</th><th scope="col">MJ</th></tr>
@@ -82,6 +97,18 @@
         </table>
       </div>
       <p class="caption">IL = Isaac Lab. MJ = MuJoCo. Each source motion contributes 120 tasks. Each tracker is evaluated against its corresponding reference library on the same task IDs used for fine-tuning. Both simulators use the same checkpoint for each method.</p>
+      <figure id="rollout-comparison" class="method-figure result-figure">
+        <a href="./assets/paper-fig4-rollouts.webp" aria-label="Open the full-size Isaac Lab rollout comparison">
+          <img src="./assets/paper-fig4-rollouts.webp" width="1785" height="787" loading="lazy" alt="Isaac Lab rollout snapshots for GMR, TCRS, NEXUS, and StepWeave on stairs to narrow beam, stairs to stepping stones, and slope to stepping stones. StepWeave completes all three selected examples.">
+        </a>
+        <figcaption class="caption"><strong>Fig. 4. Isaac Lab rollouts after 5,000 PPO updates.</strong> Each row shows the pose at 3.8 s or the last recorded pose for shorter rollouts. Percentages indicate how much of the reference horizon the tracker reached.</figcaption>
+      </figure>
+      <figure id="ppo-training" class="method-figure result-figure">
+        <a href="./assets/paper-fig5-ppo.webp" aria-label="Open the full-size PPO training curves">
+          <img src="./assets/paper-fig5-ppo.webp" width="1785" height="414" loading="lazy" alt="Episode return, episode length, and pelvis position error over 5,000 PPO updates for GMR, TCRS, NEXUS, and StepWeave.">
+        </a>
+        <figcaption class="caption"><strong>Fig. 5. PPO training curves for the four matched runs.</strong> Pale traces show logged update means. Solid lines show the centered 101-update rolling median. The triangle marks a TCRS return below the plotted range.</figcaption>
+      </figure>
     </section>
 
     <section id="demos" class="demo" aria-labelledby="case-title">

@@ -624,6 +624,23 @@ footer {
   font-weight: 720;
 }
 
+.kinematic-results table {
+  min-width: 340px;
+}
+
+.kinematic-results th,
+.kinematic-results td {
+  padding-inline: clamp(4px, 1vw, 8px);
+}
+
+.kinematic-results thead th {
+  white-space: nowrap;
+}
+
+.result-figure {
+  margin-top: 26px;
+}
+
 @media(max-width:700px) {
   .shell {
     width: calc(100% - 30px);
